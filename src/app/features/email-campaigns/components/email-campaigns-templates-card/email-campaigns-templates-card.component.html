@@ -1,0 +1,88 @@
+<div class="templates-card" *ngIf="templates$ | async as templates">
+  <div class="templates-header">
+    <div>
+      <h2>Email templates</h2>
+      <p>Pick a base to start</p>
+    </div>
+    <button type="button" class="btn-new" (click)="onNewTemplate()">+ New</button>
+  </div>
+
+  <div class="tpl-grid">
+    <button
+      type="button"
+      class="tpl-card"
+      *ngFor="let t of templates"
+      [class.selected]="selectedTemplateId === t.id"
+      (click)="selectTemplate(t)"
+    >
+      <span class="selected-check" *ngIf="selectedTemplateId === t.id" aria-hidden="true">✓</span>
+
+      <div class="thumb">
+        <ng-container *ngIf="isBlank(t); else normalThumb">
+          <div class="thumb-blank">
+            <div class="thumb-blank-inner">
+              <div class="plus">+</div>
+              <div class="lbl">Start empty</div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #normalThumb>
+          <ng-container [ngSwitch]="t.category">
+            <ng-container *ngSwitchCase="'institutional'">
+              <div class="thumb-split">
+                <div class="thumb-split-col">
+                  <div class="thumb-line wide"></div>
+                  <div class="thumb-line narrow"></div>
+                  <div class="thumb-line" style="width: 85%"></div>
+                </div>
+                <div class="thumb-split-aside"></div>
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'product-update'">
+              <div class="thumb-split">
+                <div class="thumb-split-aside" style="background: #e6f1fb; border-color: #9ec5e8"></div>
+                <div class="thumb-split-col">
+                  <div class="thumb-line wide"></div>
+                  <div class="thumb-line narrow"></div>
+                  <div
+                    class="thumb-cta"
+                    [style.background]="getAccent(t.category)"
+                    style="width: 55%"
+                  ></div>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'event'">
+              <div class="thumb-hero" [style.background]="getAccent(t.category)"></div>
+              <div class="thumb-line wide"></div>
+              <div class="thumb-event-grid">
+                <div class="thumb-event-cell"></div>
+                <div class="thumb-event-cell"></div>
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'reactivation'">
+              <div
+                class="thumb-hero"
+                style="height: 18px; background: #faeeda; border: 1px solid #ef9f27"
+              ></div>
+              <div class="thumb-line wide"></div>
+              <div class="thumb-line narrow"></div>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              <div class="thumb-hero" [style.background]="getAccent(t.category)"></div>
+              <div class="thumb-line wide"></div>
+              <div class="thumb-line narrow"></div>
+              <div class="thumb-cta" [style.background]="getAccent(t.category)"></div>
+            </ng-container>
+          </ng-container>
+        </ng-template>
+      </div>
+
+      <div class="tpl-footer">
+        <span class="tpl-name">{{ t.name }}</span>
+        <span class="tpl-badge" *ngIf="t.badge">{{ t.badge }}</span>
+        <span class="tpl-selected-pill" *ngIf="selectedTemplateId === t.id && !t.badge">Selected</span>
+      </div>
+    </button>
+  </div>
+</div>

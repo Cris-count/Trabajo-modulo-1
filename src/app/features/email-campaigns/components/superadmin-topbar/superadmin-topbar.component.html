@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 13 13" fill="none">
+        <path d="M2 6.5C2 4.01 4.01 2 6.5 2V11C4.01 11 2 8.99 2 6.5Z" fill="white" />
+        <path d="M6.5 2C8.99 2 11 4.01 11 6.5C11 8.99 8.99 11 6.5 11" stroke="white" stroke-width="1.5" />
+      </svg>
+    </div>
+    <span class="brand-name">ArcGRC</span>
+    <span class="superadmin-badge">Superadmin</span>
+  </div>
+
+  <nav class="topbar-tabs" aria-label="Main navigation">
+    <button
+      type="button"
+      *ngFor="let tab of tabs"
+      [class.active]="activeTab === tab"
+      (click)="setActiveTab(tab)"
+    >
+      {{ tab }}
+    </button>
+  </nav>
+
+  <div class="topbar-actions">
+    <div class="avatar" title="Super Admin">SA</div>
+  </div>
+</header>

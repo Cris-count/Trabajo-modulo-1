@@ -1,0 +1,16 @@
+<div class="kpi-row" *ngIf="metrics$ | async as metrics">
+  <article class="kpi-card" *ngFor="let m of metrics">
+    <p class="kpi-label">{{ m.label }}</p>
+    <p class="kpi-value">{{ m.value }}</p>
+    <p
+      class="kpi-delta"
+      [ngClass]="{
+        'trend-up': m.trend === 'up',
+        'trend-down': m.trend === 'down',
+        'trend-stable': m.trend === 'stable',
+      }"
+    >
+      {{ m.delta }}
+    </p>
+  </article>
+</div>

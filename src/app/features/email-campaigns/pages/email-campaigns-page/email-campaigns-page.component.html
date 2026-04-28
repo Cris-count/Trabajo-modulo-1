@@ -1,0 +1,321 @@
+<div class="email-shell">
+  <app-superadmin-topbar></app-superadmin-topbar>
+
+  <div class="email-body">
+    <app-superadmin-sidebar></app-superadmin-sidebar>
+
+    <main class="email-content">
+      <app-email-campaigns-toolbar
+        [activeTab]="activeTab"
+        (tabChange)="onToolbarTabChange($event)"
+      ></app-email-campaigns-toolbar>
+
+      <section class="email-main-area">
+        <div
+          *ngIf="pageFeedback as pf"
+          class="page-feedback"
+          [class.page-feedback-success]="pf.type === 'success'"
+          [class.page-feedback-info]="pf.type === 'info'"
+          [class.page-feedback-warning]="pf.type === 'warning'"
+          [class.page-feedback-error]="pf.type === 'error'"
+          role="alert"
+        >
+          <span>{{ pf.text }}</span>
+          <button type="button" class="page-feedback-dismiss" (click)="clearPageFeedback()" aria-label="Dismiss">
+            ×
+          </button>
+        </div>
+
+        <ng-container *ngIf="activeTab === 'Overview'">
+          <app-email-campaigns-kpi-row></app-email-campaigns-kpi-row>
+
+          <section class="email-grid">
+            <app-email-campaigns-recent-card></app-email-campaigns-recent-card>
+            <app-email-campaigns-templates-card></app-email-campaigns-templates-card>
+          </section>
+
+          <app-email-campaign-composer></app-email-campaign-composer>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab === 'Campaigns'">
+          <div
+            class="loading-state"
+            *ngIf="!campaignsError && (campaignsLoading || campaigns === null)"
+            role="status"
+          >
+            Loading campaigns…
+          </div>
+          <div class="error-state ec-card" *ngIf="campaignsError" role="alert">{{ campaignsError }}</div>
+          <div
+            class="ec-card empty-state"
+            *ngIf="!campaignsLoading && !campaignsError && campaigns !== null && campaigns.length === 0"
+          >
+            No campaigns to display.
+          </div>
+          <div class="ec-card" *ngIf="!campaignsLoading && !campaignsError && campaigns && campaigns.length > 0">
+            <h2>All campaigns</h2>
+            <p class="ec-sub">Manage drafts, scheduled, sent and automated campaigns.</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Campaign</th>
+                    <th>Status</th>
+                    <th>Audience</th>
+                    <th>Sent/Scheduled</th>
+                    <th>Open</th>
+                    <th>Click</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let c of campaigns">
+                    <td>{{ c.name }}</td>
+                    <td>
+                      <span class="status-pill" [ngClass]="statusPillClass(c.status)">{{ c.status }}</span>
+                    </td>
+                    <td class="cell-muted">{{ c.audienceName }}</td>
+                    <td class="cell-muted">{{ formatSentScheduled(c) }}</td>
+                    <td>{{ formatRate(c.openRate) }}</td>
+                    <td>{{ formatRate(c.clickRate) }}</td>
+                    <td>
+                      <div class="actions-cell">
+                        <button
+                          type="button"
+                          class="link-btn"
+                          (click)="onCampaignView(c)"
+                          [attr.aria-label]="'View campaign ' + c.name"
+                        >
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          class="link-btn"
+                          (click)="onCampaignDuplicate(c)"
+                          [attr.aria-label]="'Duplicate campaign ' + c.name"
+                        >
+                          Duplicate
+                        </button>
+                        <button
+                          type="button"
+                          class="link-btn"
+                          *ngIf="showPause(c)"
+                          (click)="onCampaignPause(c)"
+                          [attr.aria-label]="'Pause campaign ' + c.name"
+                        >
+                          Pause
+                        </button>
+                        <button
+                          type="button"
+                          class="link-btn"
+                          *ngIf="showResume(c)"
+                          (click)="onCampaignResume(c)"
+                          [attr.aria-label]="'Resume campaign ' + c.name"
+                        >
+                          Resume
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab === 'Templates'">
+          <div
+            class="loading-state"
+            *ngIf="!templatesError && (templatesLoading || templatesLibrary === null)"
+            role="status"
+          >
+            Loading templates…
+          </div>
+          <div class="error-state ec-card" *ngIf="templatesError" role="alert">{{ templatesError }}</div>
+          <div
+            class="ec-card empty-state"
+            *ngIf="!templatesLoading && !templatesError && templatesLibrary !== null && templatesLibrary.length === 0"
+          >
+            No templates available.
+          </div>
+          <div
+            class="ec-card"
+            *ngIf="!templatesLoading && !templatesError && templatesLibrary && templatesLibrary.length > 0"
+          >
+            <h2>Template library</h2>
+            <p class="ec-sub">Corporate and minimal email templates ready for campaigns.</p>
+            <div class="templates-grid">
+              <div class="template-card" *ngFor="let t of templatesLibrary">
+                <span class="template-meta">{{ t.category }}</span>
+                <h3>{{ t.name }}</h3>
+                <p>{{ t.description }}</p>
+                <span class="badge-soft" *ngIf="t.badge">{{ t.badge }}</span>
+                <button
+                  type="button"
+                  class="btn-use"
+                  (click)="useTemplate(t)"
+                  [attr.aria-label]="'Use template ' + t.name"
+                >
+                  Use template
+                </button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab === 'Audience'">
+          <div
+            class="loading-state"
+            *ngIf="!audienceError && (audienceLoading || audienceSegments === null)"
+            role="status"
+          >
+            Loading audience…
+          </div>
+          <div class="error-state ec-card" *ngIf="audienceError" role="alert">{{ audienceError }}</div>
+          <div
+            class="ec-card empty-state"
+            *ngIf="!audienceLoading && !audienceError && audienceSegments !== null && audienceSegments.length === 0"
+          >
+            No segments configured.
+          </div>
+          <div
+            class="ec-card"
+            *ngIf="!audienceLoading && !audienceError && audienceSegments && audienceSegments.length > 0"
+          >
+            <h2>Audience segments</h2>
+            <p class="ec-sub">Choose company groups and customer segments for campaigns.</p>
+            <div class="audience-summary">
+              Total reach across listed segments:
+              <strong>{{ totalContacts(audienceSegments) | number }}</strong> contacts
+            </div>
+            <div class="audience-list">
+              <div class="audience-item" *ngFor="let seg of audienceSegments">
+                <div class="type">{{ seg.type }}</div>
+                <h3>{{ seg.name }}</h3>
+                <p *ngIf="seg.description">{{ seg.description }}</p>
+                <div class="count">{{ seg.contactsCount | number }} contacts</div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab === 'Analytics'">
+          <div
+            class="loading-state"
+            *ngIf="!analyticsError && (analyticsLoading || analyticsMetrics === null)"
+            role="status"
+          >
+            Loading analytics…
+          </div>
+          <div class="error-state ec-card" *ngIf="analyticsError" role="alert">{{ analyticsError }}</div>
+          <div class="ec-card" *ngIf="!analyticsLoading && !analyticsError && analyticsMetrics !== null">
+            <h2>Campaign analytics</h2>
+            <p class="ec-sub">Performance indicators based on delivery, opens, clicks and events.</p>
+            <div class="metrics-grid">
+              <div class="metric-tile" *ngFor="let m of analyticsMetrics">
+                <div class="label">{{ m.label }}</div>
+                <div class="value">{{ m.value }}</div>
+                <div
+                  class="delta"
+                  [class.up]="m.trend === 'up'"
+                  [class.down]="m.trend === 'down'"
+                  [class.stable]="m.trend === 'stable'"
+                >
+                  {{ m.delta }}
+                </div>
+              </div>
+            </div>
+            <p class="analytics-note">
+              Open rate may be affected by email client privacy settings; click rate is usually a stronger
+              engagement signal.
+            </p>
+            <h3 class="ec-section-title">Recent events (sample campaign)</h3>
+            <ng-container *ngIf="analyticsEvents !== null">
+              <ng-container *ngIf="analyticsEvents.length > 0; else noEvents">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Event</th>
+                        <th>Recipient</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let e of analyticsEvents">
+                        <td>{{ formatEventType(e.eventType) }}</td>
+                        <td class="cell-muted">{{ e.recipientEmail }}</td>
+                        <td class="cell-muted">{{ e.occurredAt | date : 'medium' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </ng-container>
+              <ng-template #noEvents>
+                <div class="empty-state">No events recorded for this sample campaign.</div>
+              </ng-template>
+            </ng-container>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab === 'Settings'">
+          <div class="ec-card">
+            <h2>Deliverability settings</h2>
+            <p class="ec-sub">Review technical readiness for safer corporate email delivery.</p>
+            <p class="settings-disclaimer">
+              Delivery readiness helps reduce spam risk, but does not guarantee inbox placement.
+            </p>
+            <ng-container *ngIf="deliverabilitySettings$ | async as s">
+              <div class="settings-grid">
+                <div class="settings-row">
+                  <span>Dominio</span>
+                  <strong>{{ s.domain }}</strong>
+                </div>
+                <div class="settings-row">
+                  <span>SPF</span>
+                  <span [class]="s.spfConfigured ? 'ok' : 'warn'">{{ s.spfConfigured ? 'Yes' : 'No' }}</span>
+                </div>
+                <div class="settings-row">
+                  <span>DKIM</span>
+                  <span [class]="s.dkimConfigured ? 'ok' : 'warn'">{{ s.dkimConfigured ? 'Yes' : 'No' }}</span>
+                </div>
+                <div class="settings-row">
+                  <span>DMARC</span>
+                  <span [class]="s.dmarcConfigured ? 'ok' : 'warn'">{{ s.dmarcConfigured ? 'Yes' : 'No' }}</span>
+                </div>
+                <div class="settings-row">
+                  <span>Unsubscribe</span>
+                  <span [class]="s.unsubscribeEnabled ? 'ok' : 'warn'">{{
+                    s.unsubscribeEnabled ? 'Enabled' : 'Off'
+                  }}</span>
+                </div>
+                <div class="settings-row">
+                  <span>Bounce tracking</span>
+                  <span [class]="s.bounceTrackingEnabled ? 'ok' : 'warn'">{{
+                    s.bounceTrackingEnabled ? 'On' : 'Off'
+                  }}</span>
+                </div>
+                <div class="settings-row">
+                  <span>Sender reputation</span>
+                  <span [class]="reputationClass(s.senderReputationStatus)">{{ s.senderReputationStatus }}</span>
+                </div>
+              </div>
+            </ng-container>
+            <div class="checklist-mini" *ngIf="deliverabilityChecklist$ | async as checklist">
+              <h3>Deliverability checklist</h3>
+              <div class="check-item" *ngFor="let item of checklist">
+                <span class="check-icon" [class.yes]="item.completed" [class.no]="!item.completed">{{
+                  item.completed ? '✓' : '!'
+                }}</span>
+                <div>
+                  <strong>{{ item.label }}</strong>
+                  <div class="check-desc">{{ item.description }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </section>
+    </main>
+  </div>
+</div>

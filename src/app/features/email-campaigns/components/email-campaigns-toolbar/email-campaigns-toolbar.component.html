@@ -1,0 +1,34 @@
+<section class="campaign-toolbar">
+  <div class="toolbar-header">
+    <div>
+      <h1>Email campaigns</h1>
+      <p>Manage promotional, transactional, and event emails for clients and prospects</p>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" class="btn secondary" (click)="onImportContacts()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6h8M6 2v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        Import contacts
+      </button>
+      <button type="button" class="btn primary" (click)="onNewCampaign()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6h8M6 2v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        New campaign
+      </button>
+    </div>
+  </div>
+
+  <nav class="campaign-tabs" aria-label="Email campaigns sections">
+    <button
+      type="button"
+      *ngFor="let tab of tabs"
+      [class.active]="activeTab === tab"
+      (click)="setActiveTab(tab)"
+    >
+      {{ tab }}
+    </button>
+  </nav>
+</section>

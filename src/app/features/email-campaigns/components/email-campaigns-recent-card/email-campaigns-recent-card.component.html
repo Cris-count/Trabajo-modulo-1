@@ -1,0 +1,33 @@
+<div class="recent-card" *ngIf="campaigns$ | async as campaigns">
+  <div class="recent-header">
+    <div>
+      <h2>Recent campaigns</h2>
+      <p>Last 30 days · {{ campaigns.length }} total</p>
+    </div>
+    <button type="button" class="btn-view" (click)="onViewAll()">View all</button>
+  </div>
+
+  <div class="campaign-row" *ngFor="let campaign of campaigns">
+    <div class="row-mark" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="2" width="12" height="9" rx="2" stroke="#185FA5" stroke-width="1.2" />
+        <path d="M1 5l6 4 6-4" stroke="#185FA5" stroke-width="1.2" />
+      </svg>
+    </div>
+    <div class="row-main">
+      <p class="row-name">{{ campaign.name }}</p>
+      <p class="row-meta">{{ getCampaignMeta(campaign) }}</p>
+    </div>
+    <span [class]="getStatusClass(campaign.status)">{{ getStatusLabel(campaign.status) }}</span>
+    <div class="rate-group">
+      <div class="rate-block">
+        <strong>{{ formatOpen(campaign) }}</strong>
+        <span>open</span>
+      </div>
+      <div class="rate-block">
+        <strong>{{ formatClick(campaign) }}</strong>
+        <span>click</span>
+      </div>
+    </div>
+  </div>
+</div>

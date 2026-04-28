@@ -1,0 +1,78 @@
+<aside class="sidebar" aria-label="Email campaigns navigation">
+  <section class="nav-section" *ngFor="let section of sections">
+    <h3>{{ section.label }}</h3>
+
+    <button
+      type="button"
+      class="nav-item"
+      *ngFor="let item of section.items"
+      [class.active]="activeItem === item.label"
+      (click)="setActiveItem(item.label)"
+    >
+      <span class="nav-icon" [ngSwitch]="item.icon">
+        <svg *ngSwitchCase="'mail'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <rect x="1" y="2" width="12" height="9" rx="2" stroke-width="1.2" />
+          <path d="M1 5l6 4 6-4" stroke-width="1.2" />
+        </svg>
+        <svg *ngSwitchCase="'clock'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="5" stroke-width="1.2" />
+          <path d="M7 4v3l2 1" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+        <svg *ngSwitchCase="'draft'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <path
+            d="M2 12V4l5-2 5 2v8l-5 2-5-2z"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg *ngSwitchCase="'automated'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <path
+            d="M7 1l1.5 3.5H13l-3.5 2.5 1.5 4L7 9l-4 2 1.5-4L1 4.5h4.5z"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg *ngSwitchCase="'template'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <rect x="2" y="2" width="10" height="10" rx="2" stroke-width="1.2" />
+          <path d="M4 5h6M4 7.5h4" stroke-width="1.1" stroke-linecap="round" />
+        </svg>
+        <svg *ngSwitchCase="'image'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <rect x="2" y="2" width="5" height="5" rx="1" stroke-width="1.2" />
+          <rect x="7" y="7" width="5" height="5" rx="1" stroke-width="1.2" />
+          <path d="M7 4h4M4 7v4" stroke-width="1.1" stroke-linecap="round" />
+        </svg>
+        <svg *ngSwitchCase="'contacts'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <circle cx="5" cy="5" r="2.5" stroke-width="1.2" />
+          <path d="M1 12c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke-width="1.2" stroke-linecap="round" />
+          <path
+            d="M9 4a2.5 2.5 0 010 5M10.5 8.5c1.2.5 2 1.6 2 3"
+            stroke-width="1.1"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg *ngSwitchCase="'segments'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <path
+            d="M2 4l5 4 5-4M2 10l5-4 5 4"
+            stroke-width="1.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg *ngSwitchCase="'performance'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <path
+            d="M2 11l3-4 3 2 4-6"
+            stroke-width="1.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg *ngSwitchCase="'ab'" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="5" stroke-width="1.2" />
+          <path d="M7 7l3-3" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span>{{ item.label }}</span>
+      <span class="badge" *ngIf="item.badge">{{ item.badge }}</span>
+    </button>
+  </section>
+</aside>
